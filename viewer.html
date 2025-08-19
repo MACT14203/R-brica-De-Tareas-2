@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vista de PDF</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    html,body{height:100%;margin:0;background:#0f172a;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial}
+    header{padding:10px 14px;display:flex;align-items:center;gap:8px;background:#0b1220;border-bottom:1px solid rgba(255,255,255,.08);position:sticky;top:0;z-index:5}
+    .btn{border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:#e5e7eb;padding:8px 12px;border-radius:10px;cursor:pointer}
+    iframe{width:100%;height:calc(100% - 58px);border:0;background:#111827}
+  </style>
+</head>
+<body>
+  <header>
+    <button class="btn" onclick="history.back()">← Regresar</button>
+    <div style="margin-left:auto;display:flex;gap:8px">
+      <button class="btn" id="btnDownload">Descargar</button>
+      <button class="btn" id="btnShare">Compartir</button>
+    </div>
+  </header>
+  <iframe id="frame"></iframe>
+  <script>
+    const data = sessionStorage.getItem('pdfDataUri');
+    const frame = document.getElementById('frame');
+    if(data){ frame.src = data; } else { document.body.innerHTML='<div style="padding:20px">No hay PDF para mostrar.</div>'; }
+    document.getElementById('btnDownload').onclick = () => {
+      try{
+        const a=document.createElement('a'); a.href=data; a.download='informe.pdf'; document.body.appendChild(a); a.click(); a.remove();
+      }catch{}
+    };
+    document.getElementById('btnShare').onclick = async () => {
+      try{
+        if(navigator.canShare && navigator.canShare()){ const b64 = data.split(',')[1]; const bin = atob(b64); const arr = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i); const file = new File([arr], 'informe.pdf', {type:'application/pdf'}); await navigator.share({ files:[file], title:'Informe Rúbrica', text:'Informe Rúbrica' }); }
+        else alert('Tu navegador no soporta compartir archivos.');
+      }catch(e){}
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rúbrica de Tareas por Pasos · Tarjetas</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root{ --bg:#0f172a; --panel:#111827; --muted:#94a3b8; --text:#e5e7eb; --accent:#22d3ee; --shadow:0 10px 25px rgba(0,0,0,.35); --radius:16px; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial;background:
+      radial-gradient(1000px 600px at 10% -10%,#1e293b 0,transparent 60%),
+      radial-gradient(900px 500px at 120% 10%,#1e293b 0,transparent 60%),var(--bg);color:var(--text);min-height:100svh}
+    header{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);background:linear-gradient(180deg,rgba(15,23,42,.85),rgba(15,23,42,.35));border-bottom:1px solid rgba(255,255,255,.06)}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    h1{margin:0;font-size:clamp(20px,2.5vw,28px)}
+    .btn{border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.2s transform,.2s filter;display:inline-flex;gap:8px;align-items:center}
+    .btn:hover{filter:brightness(1.1)}.btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg,rgba(34,211,238,.28),rgba(34,211,238,.08));border-color:rgba(34,211,238,.35)}
+    .btn.success{background:linear-gradient(180deg,rgba(34,197,94,.28),rgba(34,197,94,.08));border-color:rgba(34,197,94,.35)}
+    .btn.warn{background:linear-gradient(180deg,rgba(245,158,11,.28),rgba(245,158,11,.08));border-color:rgba(245,158,11,.35)}
+    .btn.danger{background:linear-gradient(180deg,rgba(239,68,68,.28),rgba(239,68,68,.08));border-color:rgba(239,68,68,.35)}
+    .right{margin-left:auto}
+    .chip{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#cbd5e1}
+    .cards{display:grid;gap:16px}
+    @media(min-width:880px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);box-shadow:var(--shadow);overflow:visible}
+    .card.open{grid-column:1 / -1}
+    .card-header{width:100%;text-align:left;padding:14px 16px;background:#0b1220;color:var(--text);border:none;display:flex;gap:10px;align-items:center;cursor:pointer}
+    .card-header .title{font-weight:700}
+    .card-body{padding:16px;display:block}
+    .hidden{display:none!important}
+    .row{display:grid;gap:12px}
+    @media(min-width:720px){.row.cols-2{grid-template-columns:1fr 1fr}.row.cols-3{grid-template-columns:repeat(3,1fr)}}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input,textarea,select{width:100%;background:#0a0f1a;color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;outline:none}
+    textarea{min-height:110px;resize:vertical}
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    thead th{font-size:12px;color:#cbd5e1;font-weight:700;text-align:center}
+    thead th:first-child{text-align:left}
+    thead .head-desc{font-weight:400;color:#94a3b8;font-size:11px;line-height:1.2;padding-top:6px}
+    tbody tr{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02))}
+    tbody td{padding:8px 6px;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+    tbody td:first-child{border-left:1px solid rgba(255,255,255,.06);border-top-left-radius:12px;border-bottom-left-radius:12px}
+    tbody td:last-child{border-right:1px solid rgba(255,255,255,.06);border-top-right-radius:12px;border-bottom-right-radius:12px}
+    .score-cell{text-align:center}.step-input{width:100%;background:#0a0f1a;color:var(--text);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px}
+    .history{margin-top:12px}
+    .history h4{margin:0 0 8px 0;font-size:14px;color:#94a3b8}
+    .history-item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;margin-top:8px}
+    .history-item .meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+    .pdf-doc{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:#000 !important;background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .pdf-doc .header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;color:#000 !important}
+    .pdf-doc h2{margin:0 0 6px 0;font-size:18px;color:#000 !important}
+    .pdf-doc .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px;color:#000 !important}
+    .pdf-doc .grid div{border-bottom:1px solid #000;padding:4px 0}
+    .pdf-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;color:#000 !important;background:#fff !important}
+    .pdf-table th,.pdf-table td{border:1px solid #000 !important;padding:6px 8px;word-break:break-word;color:#000 !important}
+    .pdf-doc .box{border:1px solid #000;border-radius:8px;padding:8px;font-size:12px;margin-top:8px;color:#000}
+    .pdf-doc table,.pdf-doc tr,.pdf-doc td,.pdf-doc th{page-break-inside:avoid}
+    .pdf-doc .page-break{page-break-before:always}
+  </style>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+  </script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="display:flex;gap:10px;align-items:center">
+      <h1>Rúbrica de Tareas por Pasos</h1>
+      <div class="right" style="display:flex;gap:8px">
+        <button class="btn primary" id="btnAddProfile">➕ Agregar estudiante</button>
+        <button class="btn warn" id="btnResetAll">♻️ Reset app</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="margin-top:16px">
+    <div id="cards" class="cards"></div>
+    <p style="color:#94a3b8;font-size:12px;margin-top:8px">
+      Perfiles y evaluaciones se guardan localmente. Abre una tarjeta para llenar y descargar en <b>PDF</b>.
+    </p>
+  </main>
+
+  <template id="cardTemplate">
+    <div class="card">
+      <button class="card-header" type="button">
+        <span class="title"></span>
+        <span class="chip" data-role="sie"></span>
+        <span class="chip" data-role="module"></span>
+        <span class="right chip" data-role="count"></span>
+      </button>
+      <div class="card-body hidden">
+        <div class="row cols-3">
+          <div><label>Nombre</label><input data-field="studentName" /></div>
+          <div><label>Fecha de evaluación</label><input data-field="date" type="date" /></div>
+          <div><label>Número SIE</label><input data-field="sie" /></div>
+        </div>
+        <div class="row cols-3" style="margin-top:10px">
+          <div><label>Maestro/a</label><input data-field="teacher" /></div>
+          <div>
+            <label>Periodo</label>
+            <select data-field="period">
+              <option value="10 semanas">10 semanas</option>
+              <option value="20 semanas">20 semanas</option>
+              <option value="30 semanas">30 semanas</option>
+              <option value="40 semanas">40 semanas</option>
+              <option value="Verano">Verano</option>
+            </select>
+          </div>
+          <div><label>Módulo de Transición</label><input data-field="module" /></div>
+        </div>
+        <div style="margin-top:10px">
+          <label>Objetivo del Estudiante (PEI)</label>
+          <textarea data-field="goal"></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <span class="btn" title="5 - Ejecuta todo correcto sin ayuda.">5</span>
+              <span class="btn" title="4 - Ejecuta casi todo independiente.">4</span>
+              <span class="btn" title="3 - Ejecuta la mayoría con redirección mínima.">3</span>
+              <span class="btn" title="2 - Ejecuta algunos pasos con ayuda constante.">2</span>
+              <span class="btn" title="1 - Requiere ayuda total para completar.">1</span>
+              <span class="btn" title="0 - No inicia la tarea ni realiza ningún paso.">0</span>
+            </div>
+            <span class="chip">Escala 0–5</span>
+          </div>
+
+          <div>
+            <table class="stepsTable" aria-label="Tareas por pasos">
+              <thead>
+                <tr>
+                  <th style="min-width:240px">Paso / Tarea</th>
+                  <th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th>
+                  <th>Acción</th>
+                </tr>
+                <tr>
+                  <th></th>
+                  <th><div class="head-desc">Ejecuta todo correcto<br>sin ayuda</div></th>
+                  <th><div class="head-desc">Casi todo<br>independiente</div></th>
+                  <th><div class="head-desc">Mayoría con<br>redirección mínima</div></th>
+                  <th><div class="head-desc">Algunos pasos con<br>ayuda constante</div></th>
+                  <th><div class="head-desc">Requiere ayuda<br>total</div></th>
+                  <th><div class="head-desc">No inicia</div></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody class="tbody"></tbody>
+            </table>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+            <button class="btn" data-action="addRow">➕ Paso</button>
+            <button class="btn primary" data-action="calc">⚡ Calcular</button>
+            <button class="btn success" data-action="saveEval">💾 Guardar evaluación</button>
+            <button class="btn" data-action="pdf">⬇️ PDF</button>
+            <button class="btn warn" data-action="clear">♻️ Limpiar</button>
+            <button class="btn" data-action="cancelEdit" style="display:none">✖️ Cancelar edición</button>
+            <span class="chip" data-role="scoreOut">Puntuación: 0/0 (0%)</span>
+            <span class="chip" data-role="tipoL">L0</span>
+            <span class="chip" data-role="nivel">—</span>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Observaciones</label>
+          <textarea data-field="obs" placeholder="Observaciones"></textarea>
+        </div>
+
+        <div class="history">
+          <h4>Historial de evaluaciones</h4>
+          <div class="historyList"></div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <div class="legend">
+            <table class="legend-table">
+              <thead><tr><th style="width:72px">Tipo</th><th style="width:110px">Rango %</th><th>Descripción</th></tr></thead>
+              <tbody>
+                <tr data-l="L5"><td><b>L5</b></td><td>90–100%</td><td>Ejecuta todo correcto sin ayuda.</td></tr>
+                <tr data-l="L4"><td><b>L4</b></td><td>70–89%</td><td>Ejecuta casi todo independiente.</td></tr>
+                <tr data-l="L3"><td><b>L3</b></td><td>50–69%</td><td>Ejecuta la mayoría con redirección mínima.</td></tr>
+                <tr data-l="L2"><td><b>L2</b></td><td>30–49%</td><td>Ejecuta algunos pasos con ayuda constante.</td></tr>
+                <tr data-l="L1"><td><b>L1</b></td><td>10–29%</td><td>Requiere ayuda total para completar.</td></tr>
+                <tr data-l="L0"><td><b>L0</b></td><td>0–9%</td><td>No inicia la tarea ni realiza ningún paso.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="rowTemplate">
+    <tr>
+      <td><input class="step-input" placeholder="Describe el paso/tarea" /></td>
+      <td class="score-cell"><input type="radio" value="5" /></td>
+      <td class="score-cell"><input type="radio" value="4" /></td>
+      <td class="score-cell"><input type="radio" value="3" /></td>
+      <td class="score-cell"><input type="radio" value="2" /></td>
+      <td class="score-cell"><input type="radio" value="1" /></td>
+      <td class="score-cell"><input type="radio" value="0" /></td>
+      <td class="score-cell"><button class="btn danger btnDel" title="Eliminar fila">🗑️</button></td>
+    </tr>
+  </template>
+
+  <script>
+    // -------- Helpers de plataforma --------
+    function isIOS(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+    function isStandalone(){ return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone; }
+    function isSafari(){ return /^((?!chrome|android).)*safari/i.test(navigator.userAgent); }
+    function openPdfData(dataUri){ try{ sessionStorage.setItem('pdfDataUri', dataUri); window.open('./viewer.html', '_blank'); } catch { location.href = dataUri; } }
+
+    const cardsEl = document.getElementById('cards');
+    const cardT = document.getElementById('cardTemplate');
+    const rowT = document.getElementById('rowTemplate');
+    const btnAddProfile = document.getElementById('btnAddProfile');
+    const btnResetAll = document.getElementById('btnResetAll');
+    const LS = 'rubrica_profiles_pwa_v12';
+
+    function esc(s){ const d=document.createElement('div'); d.textContent=(s==null?'':String(s)); return d.innerHTML; }
+    function nl2br(s){ return String(s==null?'':s).split(String.fromCharCode(10)).join('<br>'); }
+    function today(){ return new Date().toISOString().slice(0,10); }
+
+    function getDB(){ try{ return JSON.parse(localStorage.getItem(LS) || '{}'); }catch{ return {}; } }
+    function setDB(db){ localStorage.setItem(LS, JSON.stringify(db)); }
+    function upsertProfile(name, meta={}){ const db=getDB(); db[name]=db[name]||{meta:{},evals:[]}; db[name].meta={...db[name].meta,...meta}; setDB(db); }
+    function deleteProfile(name){ const db=getDB(); delete db[name]; setDB(db); }
+    function addEval(name, evaluation){ const db=getDB(); if(!db[name]) return; db[name].evals.unshift(evaluation); setDB(db); }
+    function replaceEval(name, id, evaluation){ const db=getDB(); if(!db[name]) return; const i=db[name].evals.findIndex(e=>e.id===id); if(i>-1){ db[name].evals[i]={...evaluation,id}; setDB(db);} }
+    function deleteEval(name, id){ const db=getDB(); if(!db[name]) return; db[name].evals=db[name].evals.filter(e=>e.id!==id); setDB(db); }
+
+    function render(){
+      cardsEl.innerHTML='';
+      const db=getDB();
+      const names=Object.keys(db).sort((a,b)=>a.localeCompare(b,'es'));
+      if(names.length===0){
+        const msg=document.createElement('div'); msg.style.color='#94a3b8';
+        msg.textContent='No hay estudiantes. Usa “Agregar estudiante” para crear una tarjeta.';
+        cardsEl.appendChild(msg); return;
+      }
+      names.forEach(name=> cardsEl.appendChild(renderCard(name, db[name])));
+    }
+
+    function renderCard(name, data){
+      const el=cardT.content.firstElementChild.cloneNode(true);
+      const header=el.querySelector('.card-header');
+      const body=el.querySelector('.card-body');
+      header.querySelector('.title').textContent=name;
+      header.querySelector('[data-role=\"sie\"]').textContent=(data.meta.sie||'SIE —');
+      header.querySelector('[data-role=\"module\"]').textContent=(data.meta.module||'Módulo —');
+      header.querySelector('[data-role=\"count\"]').textContent=(data.evals?.length||0)+' informes';
+      header.addEventListener('click', ()=>{ body.classList.toggle('hidden'); el.classList.toggle('open'); });
+
+      const f={
+        studentName: body.querySelector('[data-field=\"studentName\"]'),
+        date: body.querySelector('[data-field=\"date\"]'),
+        sie: body.querySelector('[data-field=\"sie\"]'),
+        module: body.querySelector('[data-field=\"module\"]'),
+        goal: body.querySelector('[data-field=\"goal\"]'),
+        obs: body.querySelector('[data-field=\"obs\"]'),
+        teacher: body.querySelector('[data-field=\"teacher\"]'),
+        period: body.querySelector('[data-field=\"period\"]'),
+      };
+      f.studentName.value=name; f.date.value=today();
+      f.sie.value=data.meta.sie||''; f.module.value=data.meta.module||'';
+      f.goal.value=data.meta.goal||''; f.teacher.value=data.meta.teacher||'';
+      f.period.value=data.meta.period||'10 semanas';
+
+      const tbody=body.querySelector('.tbody');
+      function addRow(def){
+        const tr=rowT.content.firstElementChild.cloneNode(true);
+        const radios=tr.querySelectorAll('input[type=\"radio\"]');
+        const group='g_'+Math.random().toString(36).slice(2);
+        radios.forEach(r=>{ r.name=group; if(String(def)===r.value) r.checked=true; r.addEventListener('change', calc) });
+        tr.querySelector('.btnDel').addEventListener('click', ()=>{ tr.remove(); calc(); });
+        tbody.appendChild(tr);
+      }
+      for(let i=0;i<5;i++) addRow();
+
+      const out={ scoreOut: body.querySelector('[data-role=\"scoreOut\"]'), tipoL: body.querySelector('[data-role=\"tipoL\"]'), nivel: body.querySelector('[data-role=\"nivel\"]'), legend: body.querySelector('.legend-table') };
+      let editingId=null;
+
+      function calc(){
+        const rows=[...tbody.querySelectorAll('tr')];
+        const scores=rows.map(tr=>{
+          const sel = tr.querySelector('input[type=\"radio\"]:checked');
+          return Number(sel ? sel.value : 0);
+        });
+        const total=scores.reduce((a,b)=>a+b,0);
+        const max=rows.length*5;
+        const percent=max?Math.round((total/max)*100):0;
+        const avg=rows.length? total/rows.length:0;
+        let L='L0'; if(avg>=4.5)L='L5'; else if(avg>=3.5)L='L4'; else if(avg>=2.5)L='L3'; else if(avg>=1.5)L='L2'; else if(avg>=0.5)L='L1';
+        let nivel='Prebásico'; if(percent>=90)nivel='Avanzado'; else if(percent>=75)nivel='Proficiente'; else if(percent>=60)nivel='Básico';
+        out.scoreOut.textContent=`Puntuación: ${total}/${max} (${percent}%)`; out.tipoL.textContent=L; out.nivel.textContent=nivel;
+        out.legend.querySelectorAll('tbody tr').forEach(tr=>tr.classList.remove('active'));
+        const active=out.legend.querySelector(`tbody tr[data-l=\"${L}\"]`); if(active) active.classList.add('active');
+        return {total,max,percent,avg,L,nivel};
+      }
+
+      function collectSteps(){ return [...tbody.querySelectorAll('tr')].map((tr,idx)=>{
+        const checked = tr.querySelector('input[type=\"radio\"]checked, input[type=\"radio\"]:checked');
+        return { step: tr.querySelector('.step-input').value||`Paso ${idx+1}`, score: Number(checked ? checked.value : 0) };
+      });}
+
+      function buildPDFDoc(ev){
+        const student = (ev.student ?? f.studentName.value ?? '').trim();
+        const sieVal  = (ev.sie ?? f.sie.value ?? '').trim();
+        const doc=document.createElement('div'); doc.className='pdf-doc'; doc.style.padding='18px'; doc.style.maxWidth='790px'; doc.style.margin='0 auto';
+        const head=document.createElement('div'); head.className='header';
+        head.innerHTML=`<div><h2>Rúbrica de Tareas por Pasos — Informe</h2>
+          <div class=\"grid\">
+            <div><b>Estudiante:</b> ${esc(student)}</div>
+            <div><b>Fecha:</b> ${esc(ev.date||'')}</div>
+            <div><b>Maestro/a:</b> ${esc(ev.teacher||'')}</div>
+            <div><b>Periodo:</b> ${esc(ev.period||'')}</div>
+            <div><b>SIE:</b> ${esc(sieVal)}</div>
+            <div><b>Módulo:</b> ${esc(ev.module||'')}</div>
+          </div></div>
+          <div style=\"text-align:right;font-size:12px;color:#000\">
+            <div><b>Porciento:</b> ${ev.percent}%</div>
+            <div><b>Tipo de “L”:</b> ${ev.L}</div>
+            <div><b>Nivel de Logro:</b> ${ev.nivel}</div>
+            <div><b>Puntuación:</b> ${ev.scoreStr}</div>
+          </div>`;
+        doc.appendChild(head);
+        const obj=document.createElement('div'); obj.className='box';
+        obj.innerHTML=`<div style=\"font-weight:700;margin-bottom:4px;color:#000\">Objetivo del Estudiante (PEI)</div><div>${nl2br(esc(ev.goal||'—'))}</div>`; doc.appendChild(obj);
+        const cols=[5,4,3,2,1,0]; const table=document.createElement('table'); table.className='pdf-table';
+        table.innerHTML=`<thead><tr><th>Paso / Tarea</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>
+        <tr><th></th><th>Ejecuta todo correcto<br>sin ayuda</th><th>Casi todo<br>independiente</th><th>Mayoría con<br>redirección mínima</th><th>Algunos pasos con<br>ayuda constante</th><th>Requiere ayuda<br>total</th><th>No inicia</th></tr>
+        </thead><tbody>${(ev.steps||[]).map(r=>`<tr><td>${esc(r.step)}</td>${cols.map(c=>`<td style=\"text-align:center\">${Number(r.score)===c?'●':''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        doc.appendChild(table);
+        const obsd=document.createElement('div'); obsd.className='box';
+        obsd.innerHTML=`<div style=\"font-weight:700;margin-bottom:4px;color:#000\">Observaciones</div><div>${nl2br(esc(ev.obs||'—'))}</div>`; doc.appendChild(obsd);
+        const legend=document.createElement('div'); legend.innerHTML=`<table class=\"pdf-table\" style=\"margin-top:10px\"><thead><tr><th style=\"width:70px\">Tipo</th><th style=\"width:100px\">Rango %</th><th>Descripción</th></tr></thead><tbody>
+          <tr><td><b>L5</b></td><td>90–100%</td><td>Ejecuta todo correcto sin ayuda.</td></tr>
+          <tr><td><b>L4</b></td><td>70–89%</td><td>Ejecuta casi todo independiente.</td></tr>
+          <tr><td><b>L3</b></td><td>50–69%</td><td>Mayoría con redirección mínima.</td></tr>
+          <tr><td><b>L2</b></td><td>30–49%</td><td>Algunos pasos con ayuda constante.</td></tr>
+          <tr><td><b>L1</b></td><td>10–29%</td><td>Requiere ayuda total para completar.</td></tr>
+          <tr><td><b>L0</b></td><td>0–9%</td><td>No inicia la tarea ni realiza ningún paso.</td></tr>
+        </tbody></table>`; doc.appendChild(legend);
+        return doc;
+      }
+
+      function tryOpen(url){ try{ const w=window.open(url,'_blank'); if(!w){ location.href=url; } }catch{ location.href=url; } }
+
+      function downloadPDF_jsPDF(ev){
+        try {
+          if (!window.jspdf || !window.jspdf.jsPDF) return false;
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'mm', format: 'letter', compress: true });
+          const pageWidth = doc.internal.pageSize.getWidth();
+          const margin = 12; let y = margin;
+          doc.setTextColor(0,0,0);
+          doc.setFont('helvetica','bold'); doc.setFontSize(14);
+          doc.text('Rúbrica de Tareas por Pasos — Informe', margin, y);
+          doc.setFont('helvetica','normal'); doc.setFontSize(11);
+          const headRight = [`Porciento: ${ev.percent}%`,`Tipo de \"L\": ${ev.L}`,`Nivel: ${ev.nivel}`,`Puntuación: ${ev.scoreStr}`];
+          doc.text(headRight, pageWidth - margin, y, { align: 'right' });
+          y += 8; doc.setLineWidth(0.4); doc.line(margin, y, pageWidth - margin, y); y += 5;
+          const left = [`Estudiante: ${ev.student||''}`,`Fecha: ${ev.date||''}`,`Maestro/a: ${ev.teacher||''}`];
+          const right = [`Periodo: ${ev.period||''}`,`SIE: ${ev.sie||''}`,`Módulo: ${ev.module||''}`];
+          doc.text(left, margin, y); doc.text(right, pageWidth - 100, y); y += 18;
+          doc.setFont('helvetica','bold'); doc.text('Objetivo del Estudiante (PEI)', margin, y); y += 5; doc.setFont('helvetica','normal');
+          const goalLines = doc.splitTextToSize(ev.goal||'—', pageWidth - 2*margin); doc.text(goalLines, margin, y); y += goalLines.length * 5 + 2;
+          if (!doc.autoTable) throw new Error('autoTable no disponible');
+          const cols = ['Paso / Tarea','5','4','3','2','1','0'];
+          const body = (ev.steps||[]).map(r=>[r.step, r.score===5?'●':'', r.score===4?'●':'', r.score===3?'●':'', r.score===2?'●':'', r.score===1?'●':'', r.score===0?'●':'']);
+          doc.autoTable({ startY: y, head: [cols], body, styles:{ font:'helvetica', fontSize:10, lineColor:[0,0,0], textColor:[0,0,0] }, headStyles:{ fillColor:[240,240,240], textColor:[0,0,0] }, theme:'grid', margin:{ left: margin, right: margin } });
+          y = doc.lastAutoTable.finalY + 4;
+          doc.setFont('helvetica','bold'); doc.text('Observaciones', margin, y); y += 5; doc.setFont('helvetica','normal');
+          const obsLines = doc.splitTextToSize(ev.obs||'—', pageWidth - 2*margin); doc.text(obsLines, margin, y); y += obsLines.length * 5 + 2;
+          doc.autoTable({ startY: y, head: [['Tipo','Rango %','Descripción']], body: [['L5','90–100%','Ejecuta todo correcto sin ayuda.'],['L4','70–89%','Ejecuta casi todo independiente.'],['L3','50–69%','Mayoría con redirección mínima.'],['L2','30–49%','Algunos pasos con ayuda constante.'],['L1','10–29%','Requiere ayuda total para completar.'],['L0','0–9%','No inicia la tarea ni realiza ningún paso.']], styles:{ font:'helvetica', fontSize:10, lineColor:[0,0,0], textColor:[0,0,0] }, headStyles:{ fillColor:[240,240,240], textColor:[0,0,0] }, theme:'grid', margin:{ left: margin, right: margin } });
+          const baseName=(ev.student||'Estudiante').trim().split(' ').join('_');
+          const fn=`Informe_Rubrica_${baseName}_${ev.date||''}.pdf`;
+          if (isIOS() || isSafari() || isStandalone()) {
+            try { const blobUrl = doc.output('bloburl'); tryOpen(blobUrl); } catch { const dataUri = doc.output('datauristring'); openPdfData(dataUri); }
+          } else {
+            doc.save(fn);
+          }
+          return true;
+        } catch (e) { console.warn('jsPDF falló, usando html2pdf:', e); return false; }
+      }
+
+      function downloadPDF(ev){
+        if (!isSafari() && downloadPDF_jsPDF(ev)) return;
+        if(typeof html2pdf==='undefined'){ alert('No se pudo cargar html2pdf.'); return; }
+        const node = buildPDFDoc(ev);
+        node.style.position='fixed'; node.style.left='-10000px'; node.style.top='0'; node.style.width='820px';
+        document.body.appendChild(node);
+        const baseName=(ev.student||'Estudiante').trim().split(' ').join('_');
+        const fn=`Informe_Rubrica_${baseName}_${ev.date||''}.pdf`;
+        const opt={ margin:10, filename:fn, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:Math.min(2,(window.devicePixelRatio||1)*1.5),useCORS:true,backgroundColor:'#ffffff',windowWidth:1400,logging:false}, jsPDF:{unit:'mm',format:'letter',orientation:'portrait'}, pagebreak:{mode:['css','legacy'],avoid:['table','tr','td','.box']} };
+        try{
+          const worker = html2pdf().set(opt).from(node).toPdf();
+          worker.get('pdf').then(pdf => {
+            try {
+              if (isIOS() || isSafari() || isStandalone()) {
+                try { const dataUri = pdf.output('datauristring'); openPdfData(dataUri); }
+                catch { const blob = pdf.output('blob'); const url = URL.createObjectURL(blob); tryOpen(url); setTimeout(()=>URL.revokeObjectURL(url), 2000); }
+                node.remove();
+              } else {
+                pdf.save(fn); node.remove();
+              }
+            } catch (e) {
+              html2pdf().set(opt).from(node).save().then(()=> node.remove());
+            }
+          });
+        }catch(e){
+          html2pdf().set(opt).from(node).save().then(()=> node.remove()).catch(err=>{ node.remove(); alert('No se pudo generar el PDF: '+err.message); });
+        }
+      }
+
+      function currentEvaluation(){
+        const v=calc();
+        const steps=collectSteps();
+        return { id: editingId || ('e'+Date.now()), date: body.querySelector('[data-field=\"date\"]').value || today(), teacher:body.querySelector('[data-field=\"teacher\"]').value||'', period:body.querySelector('[data-field=\"period\"]').value||'', module:body.querySelector('[data-field=\"module\"]').value||'', goal:body.querySelector('[data-field=\"goal\"]').value||'', obs:body.querySelector('[data-field=\"obs\"]').value||'', sie:body.querySelector('[data-field=\"sie\"]').value||'', student:body.querySelector('[data-field=\"studentName\"]').value||name, steps, percent:v.percent, L:v.L, nivel:v.nivel, scoreStr:`${v.total}/${v.max} (${v.percent}%)` };
+      }
+
+      function loadEvaluation(ev){
+        body.querySelector('[data-field=\"date\"]').value = ev.date || today();
+        body.querySelector('[data-field=\"teacher\"]').value = ev.teacher||'';
+        body.querySelector('[data-field=\"period\"]').value = ev.period||'10 semanas';
+        body.querySelector('[data-field=\"module\"]').value = ev.module||'';
+        body.querySelector('[data-field=\"goal\"]').value = ev.goal||'';
+        body.querySelector('[data-field=\"obs\"]').value = ev.obs||'';
+        body.querySelector('[data-field=\"sie\"]').value = ev.sie||'';
+        tbody.innerHTML='';
+        (ev.steps||[]).forEach(s=>{
+          const tr=rowT.content.firstElementChild.cloneNode(true);
+          const radios=tr.querySelectorAll('input[type=\"radio\"]');
+          const group='g_'+Math.random().toString(36).slice(2);
+          radios.forEach(r=>{ r.name=group; if(String(s.score)===r.value) r.checked=true; r.addEventListener('change', calc) });
+          tr.querySelector('.step-input').value = s.step || '';
+          tr.querySelector('.btnDel').addEventListener('click', ()=>{ tr.remove(); calc(); });
+          tbody.appendChild(tr);
+        });
+        if((ev.steps||[]).length===0){ for(let i=0;i<5;i++) addRow(); }
+        calc();
+      }
+
+      function renderHistory(){
+        const list = body.querySelector('.historyList'); list.innerHTML='';
+        const db=getDB(); const evals=db[name]?.evals||[];
+        header.querySelector('[data-role=\"count\"]').textContent=evals.length+' informes';
+        if(evals.length===0){ const p=document.createElement('div'); p.style.color='#94a3b8'; p.style.fontSize='12px'; p.textContent='Sin informes guardados.'; list.appendChild(p); return; }
+        evals.forEach(ev=>{
+          const item=document.createElement('div'); item.className='history-item';
+          const meta=document.createElement('div'); meta.className='meta';
+          meta.innerHTML=`<b>${esc(ev.date)}</b> <span class=\"chip\">${esc(ev.scoreStr)}</span> <span class=\"chip\">${esc(ev.L)}</span> <span class=\"chip\">${esc(ev.nivel)}</span>`;
+          const actions=document.createElement('div'); actions.style.display='flex'; actions.style.gap='8px';
+          const btnView=document.createElement('button'); btnView.className='btn'; btnView.textContent='👁️ Ver';
+          const btnEdit=document.createElement('button'); btnEdit.className='btn'; btnEdit.textContent='✏️ Editar';
+          const btnPDF=document.createElement('button'); btnPDF.className='btn'; btnPDF.textContent='⬇️ PDF';
+          const btnDel=document.createElement('button'); btnDel.className='btn danger'; btnDel.textContent='🗑️ Borrar';
+          actions.append(btnView,btnEdit,btnPDF,btnDel); item.append(meta,actions); list.appendChild(item);
+          btnView.addEventListener('click', ()=>{
+            const viewer=document.createElement('div'); viewer.style.border='1px solid rgba(255,255,255,.15)'; viewer.style.borderRadius='10px'; viewer.style.padding='10px'; viewer.style.marginTop='8px'; viewer.style.background='rgba(0,0,0,.15)';
+            viewer.innerHTML=`<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:6px\"><div><b>Maestro/a:</b> ${esc(ev.teacher||'')}</div><div><b>Periodo:</b> ${esc(ev.period||'')}</div><div><b>Módulo:</b> ${esc(ev.module||'')}</div><div><b>SIE:</b> ${esc(ev.sie||'')}</div></div>
+            <div style=\"color:#94a3b8;font-size:12px;margin-bottom:6px\"><b>Objetivo:</b> ${esc(ev.goal||'—')}</div>
+            <table style=\"width:100%;border-collapse:collapse;margin-top:6px;font-size:13px\"><thead><tr><th style=\"text-align:left;border-bottom:1px solid rgba(255,255,255,.25);padding:6px\">Paso / Tarea</th><th style=\"text-align:center;border-bottom:1px solid rgba(255,255,255,.25);padding:6px\">Puntuación</th></tr></thead><tbody>${(ev.steps||[]).map(r=>`<tr><td style=\"padding:6px;border-bottom:1px solid rgba(255,255,255,.08)\">${esc(r.step)}</td><td style=\"padding:6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)\">${r.score}</td></tr>`).join('')}</tbody></table>
+            <div style=\"color:#94a3b8;font-size:12px;margin-top:6px\"><b>Observaciones:</b> ${esc(ev.obs||'—')}</div>`;
+            if(item.nextSibling && item.nextSibling.classList && item.nextSibling.classList.contains('viewer')){ item.parentNode.removeChild(item.nextSibling); } else { viewer.className='viewer'; item.parentNode.insertBefore(viewer,item.nextSibling); }
+          });
+          btnEdit.addEventListener('click', ()=>{ if(body.classList.contains('hidden')) header.click(); editingId=ev.id; loadEvaluation(ev); body.querySelector('[data-action=\"cancelEdit\"]').style.display='inline-flex'; });
+          btnPDF.addEventListener('click', ()=> downloadPDF(ev));
+          btnDel.addEventListener('click', ()=>{ if(!confirm('¿Borrar este informe del historial?')) return; deleteEval(name, ev.id); renderHistory(); header.querySelector('[data-role=\"count\"]').textContent=(getDB()[name].evals.length)+' informes'; });
+        });
+      }
+
+      body.querySelector('[data-action=\"addRow\"]').addEventListener('click', ()=> addRow());
+      body.querySelector('[data-action=\"calc\"]').addEventListener('click', calc);
+      body.querySelector('[data-action=\"clear\"]').addEventListener('click', ()=>{ if(!confirm('¿Limpiar la tabla y observaciones?')) return; tbody.innerHTML=''; for(let i=0;i<5;i++) addRow(); body.querySelector('[data-field=\"obs\"]').value=''; calc(); });
+      body.querySelector('[data-action=\"saveEval\"]').addEventListener('click', ()=>{
+        const ev=currentEvaluation(); upsertProfile(name,{ sie:body.querySelector('[data-field=\"sie\"]').value, module:body.querySelector('[data-field=\"module\"]').value, goal:body.querySelector('[data-field=\"goal\"]').value, teacher:body.querySelector('[data-field=\"teacher\"]').value, period:body.querySelector('[data-field=\"period\"]').value });
+        if(editingId){ replaceEval(name, editingId, ev); editingId=null; body.querySelector('[data-action=\"cancelEdit\"]').style.display='none'; } else { addEval(name, ev); }
+        header.querySelector('[data-role=\"sie\"]').textContent=body.querySelector('[data-field=\"sie\"]').value||'SIE —';
+        header.querySelector('[data-role=\"module\"]').textContent=body.querySelector('[data-field=\"module\"]').value||'Módulo —';
+        renderHistory(); alert('Evaluación guardada.');
+      });
+      body.querySelector('[data-action=\"pdf\"]').addEventListener('click', ()=>{ const ev=currentEvaluation(); downloadPDF(ev); });
+      body.querySelector('[data-action=\"cancelEdit\"]').addEventListener('click', ()=>{ editingId=null; body.querySelector('[data-action=\"cancelEdit\"]').style.display='none'; tbody.innerHTML=''; for(let i=0;i<5;i++) addRow(); calc(); });
+
+      renderHistory(); calc();
+      header.addEventListener('contextmenu', (e)=>{ e.preventDefault(); if(confirm(`¿Eliminar la tarjeta de \"${name}\" y todo su historial?`)){ deleteProfile(name); render(); } });
+      return el;
+    }
+
+    btnAddProfile.addEventListener('click', ()=>{
+      const name=prompt('Nombre del estudiante para la nueva tarjeta:'); if(!name) return;
+      const db=getDB(); if(db[name] && !confirm('Ese estudiante ya existe. ¿Abrir su tarjeta?')) return;
+      upsertProfile(name,{ period:'10 semanas' }); render();
+      const card=[...cardsEl.querySelectorAll('.card')].find(c=>c.querySelector('.card-header .title').textContent===name);
+      if(card){ const header=card.querySelector('.card-header'); const body=card.querySelector('.card-body'); if(body.classList.contains('hidden')) header.click(); window.scrollTo({top:card.offsetTop-20,behavior:'smooth'}); }
+    });
+
+    btnResetAll.addEventListener('click', ()=>{
+      const pass = prompt('Para resetear, escribe la clave:'); if(pass!=='Tiendita'){ alert('Clave incorrecta. No se realizó el reseteo.'); return; }
+      if(!confirm('Esto eliminará todos los perfiles y sus historiales en este navegador. ¿Continuar?')) return;
+      localStorage.removeItem(LS); render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
